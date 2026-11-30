@@ -1,118 +1,41 @@
-# VoiceLedger – Voice-First AI Financial Assistant
+# Gharkhata — Voice-Assisted Finance Manager
 
 ## 1. Problem & Solution
 
-**Problem:** Millions of Indian households, kirana shopkeepers, and street vendors manage finances manually using notebooks, calculators, or scattered digital records. They lack:
-- Simple tools to record daily income and expenses by voice
-- Visibility into spending patterns to save and budget better
-- A way to track business profits without accounting knowledge
-- Shared financial views for families and business partners
+Many households track spending in notebooks or scattered apps. Small shop owners also need a simple way to track sales, stock purchases, supplier payments, and operating costs. Manual entry takes time, and it is hard to see monthly totals or share selected expenses with family.
 
-**Solution:** VoiceLedger is a voice-first AI-powered financial assistant that lets users simply **talk about their money**. No forms, no manual entries. Users tap the mic, speak naturally ("I spent 500 rupees on groceries and 200 on milk today"), and AI extracts structured transactions with confirmation before saving.
+Gharkhata lets people record income and expenses by speaking or typing. A free, keyword-based parser turns supported phrases into draft transactions that users can review before saving. Personal and family views summarize spending; Business mode estimates shop profit from sales, inventory costs, and operating expenses.
 
----
+## 2. Who It's For & Market Potential
 
-## 2. Target Users & Market Potential
+**Users**
 
-**Primary Users:**
-1. **Households** - Individuals and families tracking daily income/expenses
-2. **Kirana Shopkeepers** - Daily sales, purchases, supplier payments, operating expenses
+- Individuals and families who want a shared monthly view of income and expenses.
+- Kirana shops and other small local businesses that need a lightweight sales-and-cost tracker.
 
-**Market Size:**
-- India has 80+ million small businesses (kirana shops, street vendors)
-- 500+ million households tracked manually for finances
-- Combined potential: 100+ million users
+**Market context**
 
-**User Journey:**
-- Personal Mode: Salary, groceries, bills, EMI tracking
-- Business Mode: Daily sales, inventory purchases, profit estimation
-- Family Mode: Shared groups with member-wise expense tracking
+- India's NSS 73rd Round (2015–16) estimated about 63.4 million unincorporated non-agricultural enterprises. This is a broad, historical indicator—not Gharkhata's addressable market or a count of likely customers.
+- Households are another audience, but we will size that segment through local pilots rather than add an unsupported national estimate.
+- Initial beachhead: a pilot target of 50 households and 20 shopkeepers in one city. At 2–4 participating members per household, that is roughly 120–220 potential pilot users, not current traction.
 
----
+## 3. What It Depends On
 
-## 3. Dependencies & Fallback Strategies
+- **Voice input:** The browser's Web Speech API. Support, accuracy, and network requirements vary by browser and device. If the microphone is unavailable or permission is denied, users can type entries instead.
+- **Transaction parsing:** Local keyword rules in `src/lib/voice-parse.ts`; there is no AI model or OpenAI/Google key. Users review drafts before saving. Unrecognized phrases need manual correction, and language coverage will grow from pilot feedback.
+- **Accounts and cloud data:** Supabase Auth and Postgres with Row Level Security. The app can show a preview without Supabase configuration; sign-in and cloud saving remain unavailable until configured.
 
-**Core Dependencies:**
-- **Speech Recognition** (Web Speech API) - Native browser API, works offline-first
-- **AI Transaction Extraction** - Rule-based NLP (zero cost, no API dependencies)
-- **Supabase** - Database, authentication, real-time updates
+**Cost and fallback plan**
 
-**Cost & Availability Strategy:**
-1. **Speech Recognition**: Uses browser-native SpeechRecognition API (no cost, works offline)
-   - Fallback to manual text input when microphone unavailable
-   - Graceful error messages for permission issues
+- Rule-based parsing has no per-request AI cost. Typed entry is the fallback for voice recognition issues.
+- Supabase free-tier limits may change; we will monitor usage and costs before expanding. If Supabase is unavailable, account and cloud-data features cannot work. There is no offline database or sync fallback today.
+- The browser speech service may process audio according to the browser provider's policies; voice support is optional.
 
-2. **Transaction Parsing**: Free keyword-based rules in `voice-parse.ts`
-   - No external AI APIs = zero ongoing costs
-   - Supports Hindi-English mixed speech (bijli, paani, tankhwah, etc.)
+## 4. Launch Plan
 
-3. **Database**: Supabase (PostgreSQL with Row Level Security)
-   - If Supabase goes down: App shows "Database unavailable" with cached data warning
-   - RLS policies ensure data privacy without application-level auth
+- **Pilot (first 6 weeks):** Recruit 50 households and 20 shopkeepers through local merchant/community groups, direct outreach, and WhatsApp referrals. Test everyday income, grocery, bill, sales, and supplier-payment entries.
+- **Learn:** Ask pilot users to review parsed transactions; measure correction rate, successful saves, weekly return use, and whether monthly summaries are understandable.
+- **Expand (months 2–6):** If the pilot shows repeat use and acceptable parsing accuracy, recruit through referrals and nearby merchant groups. A 1,000-user goal is a future target, not existing traction.
+- **Later growth:** Add vocabulary and supported languages based on user feedback, then test additional neighborhoods or cities. Defer paid integrations until the core workflow is validated.
 
-**Business Continuity:**
-- All transaction logic runs client-side first
-- Data syncs to Supabase when available
-- Persistent local storage via browser IndexedDB for offline use
-
----
-
-## 4. Launch Plan & Growth Strategy
-
-**Phase 1: Pilot (Months 1-2)**
-- Target 1,000 users through:
-  - WhatsApp groups of kirana shopkeepers in Mumbai
-  - Family savings WhatsApp communities
-- Collect feedback on voice accuracy in Indian accents
-- Achieve 80% voice transaction capture, 95% amount accuracy after confirmation
-
-**Phase 2: Regional Expansion (Months 3-4)**
-- Add support for Hinglish, Telugu-English, Tamil-English
-- Partner with local microfinance institutions
-- Target 10,000 active users
-
-**Phase 3: Business Network (Months 5-6)**
-- Group features for business partnerships
-- Integration with UPI for payment verification
-- Target 50,000 active users
-
-**Key Metrics:**
-- Active users (daily/weekly/monthly)
-- Voice transactions saved successfully
-- User retention (repeat usage)
-- Time saved vs manual entry (target: 50% reduction)
-
----
-
-## Technical Architecture
-
-```
-┌─────────────────┐     ┌─────────────────┐
-│   Voice Input   │────▶│  Speech-to-Text │ (Web Speech API)
-└─────────────────┘     └─────────────────┘
-                                │
-                                ▼
-┌─────────────────┐     ┌─────────────────┐
-│   Keyword Rules │────▶│ Transaction     │ (No AI cost)
-│  (Hindi/English)│     │ Extraction      │
-└─────────────────┘     └─────────────────┘
-                                │
-                                ▼
-┌─────────────────┐     ┌─────────────────┐
-│   User        ◄─Confirm──► Save (Supabase)
-│   Confirmation │
-└─────────────────┘
-```
-
----
-
-## Why Now?
-
-- 700M smartphone users in India speak Hinglish naturally
-- Banks are digitizing; users need simple personal finance tools
-- MSME sector is growing but underserved by fintech
-- Voice-first removes literacy and UI barriers
-
----
-
-*VoiceLedger: Don't make people learn accounting. Let them simply talk about their money.*
+*Gharkhata helps families and small businesses understand their money without needing accounting expertise.*
