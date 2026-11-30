@@ -25,7 +25,7 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-### Run locally
+You can run the app without a `.env` file or API keys. In preview mode, sign-in and cloud storage are unavailable and the app displays a Supabase configuration message.
 
 ```sh
 git clone <this-repository-url>
@@ -34,14 +34,22 @@ npm ci
 npm run dev
 ```
 
-Use Node.js 22 or newer and npm. Before starting the app, copy `.env.example` to `.env` and set your Supabase project URL and publishable key in both the server (`SUPABASE_*`) and client (`VITE_SUPABASE_*`) variables. The development server is available at http://localhost:3000.
+Use Node.js 22 or newer and npm. The development server is available at http://localhost:3000.
 
 ### Run with Docker Compose
 
-Install and start Docker Desktop, then create and configure `.env` as described above. From the project root, run:
+Install and start Docker Desktop, then run this from the project root. No `.env` file is required:
 
 ```sh
 docker compose up --build
 ```
 
-Open http://localhost:3000. Press `Ctrl+C` to stop the app, or run `docker compose down` to stop and remove the container.
+Open http://localhost:3000. Compose maps port 3000 to the app's HTTP server. Press `Ctrl+C` to stop the app, or run `docker compose down` to stop and remove the container.
+
+### Optional Supabase setup
+
+To enable account sign-in and cloud data, copy `.env.example` to `.env` and replace its placeholder values with your Supabase project URL and publishable key. These are public client configuration values, not secret service-role keys. Docker Compose passes them through at build and runtime; do not commit `.env`.
+
+```powershell
+Copy-Item .env.example .env
+```
